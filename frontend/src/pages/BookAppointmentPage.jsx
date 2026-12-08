@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const ALLOWED_TIME_SLOTS = [
@@ -14,6 +15,7 @@ const ALLOWED_TIME_SLOTS = [
 
 export default function BookAppointmentPage() {
   const { token, logout } = useAuth();
+  const navigate = useNavigate();
   const [doctors, setDoctors] = useState([]);
   const [doctorId, setDoctorId] = useState('');
   const [date, setDate] = useState('');
@@ -79,6 +81,7 @@ export default function BookAppointmentPage() {
 
       if (res.status === 401) {
         logout();
+        navigate('/', { replace: true });
         return;
       }
 

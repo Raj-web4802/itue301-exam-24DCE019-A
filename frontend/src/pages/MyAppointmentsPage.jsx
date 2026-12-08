@@ -1,21 +1,104 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import AppointmentCard from '../components/AppointmentCard';
 
 export default function MyAppointmentsPage() {
-  const [appointments] = useState([]);
+  const { token, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const [appointments, setAppointments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
+
   const [statusFilter, setStatusFilter] = useState('All');
   const [typeFilter, setTypeFilter] = useState('All');
+
+  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function fetchMyAppointments() {
+      setLoading(true);
+      setError('');
+
+      try {
+        const res = await fetch(`${apiUrl}/appointments/my`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (res.status === 401) {
+          logout();
+          navigate('/', { replace: true });
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error('Failed to load');
+        }
+
+        const data = await res.json();
+        if (!ignore) {
+          setAppointments(data.appointments || []);
+        }
+      } catch {
+        if (!ignore) {
+          setError('Unable to load your appointments. Please try again.');
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchMyAppointments();
+    return () => {
+      ignore = true;
+    };
+  }, [apiUrl, token, logout, navigate]);
+
+  const handleCancel = async (appointmentNo) => {
+    setActionError('');
+    try {
+      const res = await fetch(`${apiUrl}/appointments/${appointmentNo}/cancel`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (res.status === 401) {
+        logout();
+        navigate('/', { replace: true });
+        return;
+      }
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'Unable to cancel appointment.');
+      }
+
+      const updated = data.appointment;
+      setAppointments((prev) =>
+        prev.map((item) =>
+          item.appointmentNo === appointmentNo ? updated : item
+        )
+      );
+    } catch (err) {
+      setActionError(err.message || 'Unable to cancel appointment.');
+    }
+  };
 
   const filteredAppointments = appointments.filter(
     (a) =>
       (statusFilter === 'All' || a.status === statusFilter) &&
       (typeFilter === 'All' || a.visitType === typeFilter)
   );
-
-  const handleCancel = (appointmentNo) => {
-    console.log('Cancel requested for:', appointmentNo);
-  };
 
   return (
     <div className="page-container">
@@ -53,11 +136,24 @@ export default function MyAppointmentsPage() {
         </div>
       </div>
 
-      {filteredAppointments.length === 0 ? (
+      {actionError && <div className="alert alert-error">{actionError}</div>}
+
+      {loading ? (
+        <div className="loading-box">
+          <div className="spinner" />
+          <p>Loading your appointments...</p>
+        </div>
+      ) : error ? (
+        <div className="alert alert-error">{error}</div>
+      ) : filteredAppointments.length === 0 ? (
         <div className="empty-state">
           <p>No appointments match the selected filters.</p>
           <br />
-          <Link to="/book" className="btn-primary" style={{ textDecoration: 'none', display: 'inline-block' }}>
+          <Link
+            to="/book"
+            className="btn-primary"
+            style={{ textDecoration: 'none', display: 'inline-block' }}
+          >
             Book a New Appointment
           </Link>
         </div>
@@ -67,7 +163,7 @@ export default function MyAppointmentsPage() {
             <AppointmentCard
               key={appt._id || appt.appointmentNo}
               appointmentNo={appt.appointmentNo}
-              doctorName={appt.doctorId?.name || appt.doctorName}
+              doctorName={appt.doctorId?.name || appt.doctorName || 'Doctor'}
               date={appt.date}
               timeSlot={appt.timeSlot}
               visitType={appt.visitType}
