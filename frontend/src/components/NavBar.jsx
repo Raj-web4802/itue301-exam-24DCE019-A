@@ -34,12 +34,16 @@ export default function NavBar() {
           </Link>
         ) : (
           <>
-            <Link to="/book" className={isActive('/book')}>
-              Book Appointment
-            </Link>
-            <Link to="/my-appointments" className={isActive('/my-appointments')}>
-              My Appointments
-            </Link>
+            {role !== 'doctor' && (
+              <>
+                <Link to="/book" className={isActive('/book')}>
+                  Book Appointment
+                </Link>
+                <Link to="/my-appointments" className={isActive('/my-appointments')}>
+                  My Appointments
+                </Link>
+              </>
+            )}
             {role === 'doctor' && (
               <Link to="/doctor" className={isActive('/doctor')}>
                 Doctor Panel
