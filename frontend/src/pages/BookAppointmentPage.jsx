@@ -28,6 +28,7 @@ export default function BookAppointmentPage() {
   const [successMsg, setSuccessMsg] = useState('');
 
   const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+  const todayStr = new Date().toISOString().split('T')[0];
 
   useEffect(() => {
     let ignore = false;
@@ -57,11 +58,13 @@ export default function BookAppointmentPage() {
 
   // Derived during render from selected doctor and visit type (not stored in separate state)
   const selectedDoctor = doctors.find((d) => d._id === doctorId);
+  const baseFee = selectedDoctor ? selectedDoctor.consultationFee : 0;
   const payableFee = selectedDoctor
     ? visitType === 'video'
-      ? Math.round(selectedDoctor.consultationFee * 0.8)
-      : selectedDoctor.consultationFee
+      ? Math.round(baseFee * 0.8)
+      : baseFee
     : 0;
+  const discountAmount = baseFee - payableFee;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -119,7 +122,7 @@ export default function BookAppointmentPage() {
           ) : (
             <form onSubmit={handleSubmit} className="form-stack">
               <div className="form-group">
-                <label htmlFor="doctor">Select Doctor</label>
+                <label htmlFor="doctor">Select Specialist</label>
                 <select
                   id="doctor"
                   value={doctorId}
@@ -145,6 +148,7 @@ export default function BookAppointmentPage() {
                 <input
                   id="date"
                   type="date"
+                  min={todayStr}
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   required
@@ -152,32 +156,41 @@ export default function BookAppointmentPage() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="timeSlot">Time Slot</label>
-                <select
-                  id="timeSlot"
-                  value={timeSlot}
-                  onChange={(e) => setTimeSlot(e.target.value)}
-                  required
-                >
+                <label>Time Slot (30 min)</label>
+                <div className="slot-grid" role="group" aria-label="Time Slot">
                   {ALLOWED_TIME_SLOTS.map((slot) => (
-                    <option key={slot} value={slot}>
+                    <button
+                      key={slot}
+                      type="button"
+                      className={`slot-pill ${timeSlot === slot ? 'selected' : ''}`}
+                      onClick={() => setTimeSlot(slot)}
+                    >
                       {slot}
-                    </option>
+                    </button>
                   ))}
-                </select>
+                </div>
               </div>
 
               <div className="form-group">
-                <label htmlFor="visitType">Visit Type</label>
-                <select
-                  id="visitType"
-                  value={visitType}
-                  onChange={(e) => setVisitType(e.target.value)}
-                  required
-                >
-                  <option value="in-person">In-Person (Clinic Visit)</option>
-                  <option value="video">Video Consultation (20% Off)</option>
-                </select>
+                <label>Visit Type</label>
+                <div className="visit-type-grid" role="group" aria-label="Visit Type">
+                  <button
+                    type="button"
+                    className={`visit-option ${visitType === 'in-person' ? 'selected' : ''}`}
+                    onClick={() => setVisitType('in-person')}
+                  >
+                    <span className="visit-option-title">In-Person Visit</span>
+                    <span className="visit-option-sub">Standard clinic consultation</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`visit-option ${visitType === 'video' ? 'selected' : ''}`}
+                    onClick={() => setVisitType('video')}
+                  >
+                    <span className="visit-option-title">Video Consultation</span>
+                    <span className="visit-option-sub">Save 20% on consultation fee</span>
+                  </button>
+                </div>
               </div>
 
               <button
@@ -217,8 +230,14 @@ export default function BookAppointmentPage() {
           </div>
           <div className="summary-row">
             <span>Base Consultation Fee</span>
-            <strong>₹{selectedDoctor ? selectedDoctor.consultationFee : 0}</strong>
+            <strong>₹{baseFee}</strong>
           </div>
+          {visitType === 'video' && discountAmount > 0 && (
+            <div className="summary-row discount-row">
+              <span>Video Visit Discount (20%)</span>
+              <strong>-₹{discountAmount}</strong>
+            </div>
+          )}
 
           <div className="fee-banner">
             <span>Payable fee:</span>

@@ -96,7 +96,7 @@ Frontend runs on `http://localhost:5173`.
 | Build State | Main JS Bundle | DoctorPanel Chunk | Notes |
 | --- | --- | --- | --- |
 | Before `React.lazy` | `278.98 kB` (gzip: `87.73 kB`) | — (bundled in main) | `DoctorPanel` downloaded eagerly on initial load |
-| After `React.lazy` + `Suspense` | `280.77 kB` (gzip: `88.37 kB`) | `0.88 kB` (gzip: `0.35 kB`) | `DoctorPanel` split into its own chunk and fetched only when `/doctor` is opened |
+| After `React.lazy` + `Suspense` | `282.91 kB` (gzip: `88.85 kB`) | `1.36 kB` (gzip: `0.57 kB`) | `DoctorPanel` split into its own chunk and fetched only when `/doctor` is opened |
 
 ---
 

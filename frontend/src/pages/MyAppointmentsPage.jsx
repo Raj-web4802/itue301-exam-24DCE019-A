@@ -100,8 +100,33 @@ export default function MyAppointmentsPage() {
       (typeFilter === 'All' || a.visitType === typeFilter)
   );
 
+  const bookedCount = appointments.filter((a) => a.status === 'booked').length;
+  const completedCount = appointments.filter((a) => a.status === 'completed').length;
+  const videoCount = appointments.filter((a) => a.visitType === 'video').length;
+
   return (
     <div className="page-container">
+      {!loading && !error && (
+        <div className="stats-strip">
+          <div className="stat-card">
+            <span className="stat-label">Total Bookings</span>
+            <span className="stat-value">{appointments.length}</span>
+          </div>
+          <div className="stat-card">
+            <span className="stat-label">Upcoming (Booked)</span>
+            <span className="stat-value stat-blue">{bookedCount}</span>
+          </div>
+          <div className="stat-card">
+            <span className="stat-label">Video Visits</span>
+            <span className="stat-value stat-purple">{videoCount}</span>
+          </div>
+          <div className="stat-card">
+            <span className="stat-label">Completed</span>
+            <span className="stat-value stat-green">{completedCount}</span>
+          </div>
+        </div>
+      )}
+
       <div className="page-header">
         <div className="page-header-title">
           <h2>My Appointments</h2>
@@ -133,6 +158,10 @@ export default function MyAppointmentsPage() {
             <option value="in-person">in-person</option>
             <option value="video">video</option>
           </select>
+
+          <Link to="/book" className="btn-primary btn-sm" style={{ textDecoration: 'none' }}>
+            + New Booking
+          </Link>
         </div>
       </div>
 

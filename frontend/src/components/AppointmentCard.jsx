@@ -1,9 +1,9 @@
 const STATUS_COLOR_MAP = {
-  booked: { backgroundColor: '#dbeafe', color: '#1d4ed8' },
-  'checked-in': { backgroundColor: '#ccfbf1', color: '#0f766e' },
-  'in-consultation': { backgroundColor: '#ffedd5', color: '#c2410c' },
-  completed: { backgroundColor: '#dcfce7', color: '#15803d' },
-  cancelled: { backgroundColor: '#f3f4f6', color: '#4b5563' },
+  booked: { backgroundColor: '#dbeafe', color: '#1d4ed8', borderColor: '#bfdbfe' },
+  'checked-in': { backgroundColor: '#ccfbf1', color: '#0f766e', borderColor: '#99f6e4' },
+  'in-consultation': { backgroundColor: '#ffedd5', color: '#c2410c', borderColor: '#fed7aa' },
+  completed: { backgroundColor: '#dcfce7', color: '#15803d', borderColor: '#bbf7d0' },
+  cancelled: { backgroundColor: '#f3f4f6', color: '#4b5563', borderColor: '#e5e7eb' },
 };
 
 function formatDateDDMMYYYY(dateValue) {
@@ -29,7 +29,10 @@ export default function AppointmentCard({
   const badgeStyle = STATUS_COLOR_MAP[status] || STATUS_COLOR_MAP.booked;
 
   return (
-    <article className="appointment-card">
+    <article
+      className="appointment-card"
+      style={{ borderTop: `4px solid ${badgeStyle.color}` }}
+    >
       <div className="card-header">
         <span className="appointment-no">{appointmentNo}</span>
         <div className="card-badges">
@@ -41,7 +44,17 @@ export default function AppointmentCard({
         </div>
       </div>
 
-      <div className="card-doctor">{doctorName}</div>
+      <div className="card-doctor-row">
+        <div className="doctor-avatar" aria-hidden="true">
+          {doctorName ? doctorName.replace(/^Dr\.\s*/i, '').charAt(0) : 'D'}
+        </div>
+        <div>
+          <div className="card-doctor">{doctorName}</div>
+          <div className="card-doctor-sub">
+            {visitType === 'video' ? 'Online Video Consultation' : 'In-Clinic Consultation'}
+          </div>
+        </div>
+      </div>
 
       <div className="card-meta-grid">
         <div className="meta-item">
@@ -58,7 +71,7 @@ export default function AppointmentCard({
         </div>
         <div className="meta-item">
           <span className="meta-label">Fee</span>
-          <span className="meta-value">₹{fee}</span>
+          <span className="meta-value fee-highlight">₹{fee}</span>
         </div>
       </div>
 
