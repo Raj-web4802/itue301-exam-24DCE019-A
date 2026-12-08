@@ -5,6 +5,7 @@ const Doctor = require('../models/Doctor');
 const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
 const validateAppointment = require('../middleware/validateAppointment');
+const appointmentEvents = require('../events/appointmentEvents');
 
 const router = express.Router();
 
@@ -84,6 +85,14 @@ router.post(
       });
 
       await appointment.populate('doctorId', 'name specialization');
+
+      // Emit non-blocking background reminder event
+      appointmentEvents.emit('appointment-booked', {
+        appointmentNo: appointment.appointmentNo,
+        doctorName: doctor.name,
+        date: appointment.date,
+        timeSlot: appointment.timeSlot,
+      });
 
       return res.status(201).json({
         success: true,
